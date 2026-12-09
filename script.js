@@ -30,14 +30,6 @@ const regrasRegua = [
     desc: "No dia do vencimento - Envio da fatura por e-mail.",
   },
   {
-    dias: 2,
-    titulo: "SMS de Aviso",
-    tipo: "pos",
-    categoria: "sms",
-    actionKey: "sms_2",
-    desc: "02 dias após o vencimento - Disparo de SMS.",
-  },
-  {
     dias: 4,
     titulo: "E-mail PDF",
     tipo: "pos",
@@ -69,6 +61,14 @@ const regrasRegua = [
     categoria: "bloqueio",
     actionKey: "bloqueio_15",
     desc: "Bloqueio de serviço (Fibra, Outros, Wireless e Parcial MVNO).",
+  },
+  {
+    dias: 15,
+    titulo: "E-mail de Aviso de Bloqueio + Fatura",
+    tipo: "pos",
+    categoria: "fatura",
+    actionKey: "email_bloqueio_15",
+    desc: "15 dias após o vencimento - Envio de aviso de bloqueio junto com a fatura (PDF do boleto).",
   },
   {
     dias: 18,
@@ -114,6 +114,14 @@ const regrasOperacionais = [
     actionKey: "bloqueio_15",
     desc: "15 dias após o vencimento - Bloqueio de serviço.",
   },
+  {
+    dias: 15,
+    titulo: "E-mail de Aviso de Bloqueio + Fatura",
+    tipo: "pos",
+    categoria: "fatura",
+    actionKey: "email_bloqueio_15",
+    desc: "15 dias após o vencimento - Envio de aviso de bloqueio junto com a fatura (PDF do boleto).",
+  },
 ];
 const diasFaturamentoOficiais = [5, 8, 10, 12, 14, 15, 20, 25, 26];
 const catalogoAcoes = [
@@ -134,14 +142,6 @@ const catalogoAcoes = [
     descricao: "No dia do vencimento.",
   },
   {
-    actionKey: "sms_2",
-    titulo: "SMS de Aviso",
-    grupo: "pos",
-    categoria: "sms",
-    tipoEvento: "pos",
-    descricao: "2 dias após o vencimento.",
-  },
-  {
     actionKey: "email_4",
     titulo: "E-mail PDF",
     grupo: "pos",
@@ -156,6 +156,14 @@ const catalogoAcoes = [
     categoria: "fatura",
     tipoEvento: "pos",
     descricao: "10 dias após o vencimento.",
+  },
+  {
+    actionKey: "email_bloqueio_15",
+    titulo: "E-mail de Aviso de Bloqueio + Fatura",
+    grupo: "pos",
+    categoria: "fatura",
+    tipoEvento: "pos",
+    descricao: "15 dias após o vencimento: aviso de bloqueio enviado junto com a fatura (PDF do boleto).",
   },
   {
     actionKey: "whatsapp_14",
@@ -252,8 +260,9 @@ const catalogoAcoes = [
     categoria: "fatura",
     tipoEvento: "pos",
     descricao:
-      "Rotina diária: executar os disparos D-10, D+4, D+10 e D+14 " +
-      "de PDF + boleto para clientes com vencimento alterado, exceção, " +
+      "Rotina diária: executar os disparos D-10, D+4, D+10 e D+14, " +
+      "além do aviso de bloqueio com fatura em D+15. Enviar PDF + boleto " +
+      "para clientes com vencimento alterado, exceção, " +
       "título específico ou outra condição operacional.",
   },
   {
@@ -281,10 +290,10 @@ function obterRotuloAutocomplete(acao) {
     {
       pdf_antes: "D-10",
       fatura_dia: "D0",
-      sms_2: "D+2",
       email_4: "D+4",
       email_10: "D+10",
       whatsapp_14: "D+14",
+      email_bloqueio_15: "D+15",
       bloqueio_15: "D+15",
       assessorias_18: "D+18",
       serasa_30: "D+30",
@@ -309,7 +318,7 @@ function atualizarAutocompleteAcoes() {
     .join("");
   if (hint)
     hint.textContent = tipo
-      ? "Digite ou escolha uma sugestão. D-10, D+4, D+10 etc. diferenciam ações com o mesmo nome."
+      ? "Digite ou escolha uma sugestão. D-10, D+4, D+10 e D+15 diferenciam ações com o mesmo nome."
       : "Escolha uma ação da lista para manter o tipo e a regra corretos.";
   input.placeholder = tipo
     ? "Digite para pesquisar a ação..."
@@ -351,10 +360,10 @@ function sincronizarTipoComEvento() {
 const acoesDashboardCompleto = [
   "pdf_antes",
   "fatura_dia",
-  "sms_2",
   "email_4",
   "email_10",
   "whatsapp_14",
+  "email_bloqueio_15",
   "bloqueio_15",
   "assessorias_18",
   "serasa_30",
@@ -367,6 +376,7 @@ const catalogoDashboardOperacional = catalogoAcoes.filter((a) =>
   [
     "whatsapp_14",
     "bloqueio_15",
+    "email_bloqueio_15",
     "fat_normal",
     "fat_b2b",
     "fat_pos16",
@@ -1774,8 +1784,9 @@ function coletarEventosDoMes(ano, mes) {
     // D+4
     // D+10
     // D+14
+    // D+15 (aviso de bloqueio enviado junto com a fatura)
     //
-    // O disparo é de PDF + boleto.
+    // Os disparos são de PDF + boleto.
     // ============================================================
 
     const totalDiasMesEmail =
@@ -1811,7 +1822,8 @@ function coletarEventosDoMes(ano, mes) {
 
         desc:
           "Rotina diária para executar os disparos de E-mail " +
-          "com PDF do boleto nas réguas D-10, D+4, D+10 e D+14. " +
+          "com PDF do boleto nas réguas D-10, D+4, D+10 e D+14, " +
+          "além do aviso de bloqueio com fatura em D+15. " +
           "Aplicável a clientes com alteração de vencimento, " +
           "exceção operacional, título específico ou outra " +
           "condição que faça o cliente entrar nessas réguas.",
@@ -1831,6 +1843,7 @@ function coletarEventosDoMes(ano, mes) {
             "D+4",
             "D+10",
             "D+14",
+            "D+15",
           ],
 
       });
@@ -2559,10 +2572,6 @@ function exportarPDF() {
       (e) => e.categoria === "bloqueio",
     ).length;
 
-    const totalSMS = eventos.filter(
-      (e) => e.categoria === "sms",
-    ).length;
-
     const totalFaturas = eventos.filter(
       (e) => e.categoria === "fatura",
     ).length;
@@ -2714,7 +2723,7 @@ function exportarPDF() {
 
     .print-kpis {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 7px;
       margin-bottom: 15px;
     }
@@ -2927,23 +2936,6 @@ function exportarPDF() {
 
       <small>
         Ações
-      </small>
-
-    </div>
-
-
-    <div class="print-kpi">
-
-      <span class="print-kpi-label">
-        SMS
-      </span>
-
-      <strong>
-        ${totalSMS}
-      </strong>
-
-      <small>
-        Notificações
       </small>
 
     </div>

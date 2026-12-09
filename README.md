@@ -225,15 +225,6 @@ const regrasRegua = [
         categoria: "fatura",
         desc: "No dia do vencimento - Envio da fatura por e-mail."
     },
-
-    {
-        dias: 2,
-        titulo: "SMS de Aviso",
-        tipo: "pos",
-        categoria: "sms",
-        desc: "02 dias após o vencimento - Disparo de SMS."
-    },
-
     {
         dias: 4,
         titulo: "E-mail PDF",
@@ -264,6 +255,14 @@ const regrasRegua = [
         tipo: "bloqueio",
         categoria: "bloqueio",
         desc: "Bloqueio de serviço."
+    },
+
+    {
+        dias: 15,
+        titulo: "E-mail de Aviso de Bloqueio + Fatura",
+        tipo: "pos",
+        categoria: "fatura",
+        desc: "Aviso de bloqueio enviado por e-mail junto com a fatura (PDF do boleto)."
     },
 
     {
@@ -306,11 +305,10 @@ const regrasRegua = [
 | -----: | --------------- |
 |   D-10 | PDF E-mail      |
 |     D0 | Envio de Fatura |
-|    D+2 | SMS de Aviso    |
 |    D+4 | E-mail PDF      |
 |   D+10 | E-mail PDF      |
 |   D+14 | WhatsApp/E-mail |
-|   D+15 | Bloqueio        |
+|   D+15 | Bloqueio + E-mail de aviso com fatura |
 |   D+18 | Assessorias     |
 |   D+30 | Serasa          |
 | D+74,5 | Cancelamento    |
@@ -338,6 +336,14 @@ const regrasEnxutas = [
         tipo: "bloqueio",
         categoria: "bloqueio",
         desc: "15 dias após o vencimento - Bloqueio de serviço."
+    },
+
+    {
+        dias: 15,
+        titulo: "E-mail de Aviso de Bloqueio + Fatura",
+        tipo: "pos",
+        categoria: "fatura",
+        desc: "Aviso de bloqueio enviado por e-mail junto com a fatura (PDF do boleto)."
     }
 ];
 ```
@@ -351,7 +357,8 @@ Vencimento
     │
     ├── D+14 → WhatsApp/E-mail
     │
-    └── D+15 → Bloqueio
+    ├── D+15 → Bloqueio
+    └── D+15 → E-mail de aviso de bloqueio + fatura
 ```
 
 **Não alterar as regras do Layout Completo ao modificar a Visão Enxuta.**
@@ -657,7 +664,6 @@ As categorias utilizadas pelo código incluem:
 
 ```text
 fatura
-sms
 bloqueio
 cancelamento
 relatorio
@@ -690,7 +696,6 @@ O HTML possui um painel de indicadores:
 A estrutura inclui indicadores para:
 
 - bloqueios/assessorias;
-- SMS;
 - faturas/e-mails;
 - Serasa/cancelamentos;
 - total de eventos.
@@ -706,7 +711,6 @@ Assessorias
 Serasa
 Cancelamento
 Desativação
-SMS
 E-mail PDF
 Envio de Fatura
 ```
@@ -1127,11 +1131,10 @@ Calcula toda a régua:
 ```text
 D-10
 D0
-D+2
 D+4
 D+10
 D+14
-D+15
+D+15 (bloqueio + e-mail de aviso com fatura)
 D+18
 D+30
 D+74,5
@@ -1145,6 +1148,7 @@ Mantém somente:
 ```text
 D+14 WhatsApp/E-mail
 D+15 Bloqueio
+D+15 E-mail de aviso de bloqueio + fatura
 ```
 
 Além das regras específicas já existentes nessa visão, como faturamentos fixos e lógica de corte.
@@ -1339,11 +1343,10 @@ Verificar:
 ```text
 D-10
 D0
-D+2
 D+4
 D+10
 D+14
-D+15
+D+15 (bloqueio + e-mail de aviso com fatura)
 D+18
 D+30
 D+74,5
@@ -1356,7 +1359,7 @@ Verificar:
 
 ```text
 D+14
-D+15
+D+15 (bloqueio + e-mail de aviso com fatura)
 ```
 
 ## Teste 3 — Mudança de mês
@@ -1387,7 +1390,6 @@ Testar:
 ```text
 fatura
 bloqueio
-sms
 cancelamento
 relatorio
 ```
@@ -1709,11 +1711,10 @@ Vencimento
 │
 ├── D-10  → PDF E-mail
 ├── D0    → Envio de Fatura
-├── D+2   → SMS
 ├── D+4   → E-mail PDF
 ├── D+10  → E-mail PDF
 ├── D+14  → WhatsApp/E-mail
-├── D+15  → Bloqueio
+├── D+15  → Bloqueio + E-mail de aviso com fatura
 ├── D+18  → Assessorias
 ├── D+30  → Serasa
 ├── D+74,5→ Cancelamento
@@ -1726,7 +1727,8 @@ Vencimento
 Vencimento
 │
 ├── D+14 → WhatsApp/E-mail
-└── D+15 → Bloqueio
+├── D+15 → Bloqueio
+└── D+15 → E-mail de aviso de bloqueio + fatura
 ```
 
 ---

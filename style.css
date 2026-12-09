@@ -911,7 +911,7 @@ p.subtitle {
 
     .print-kpis {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 7px;
         margin-bottom: 15px;
     }
@@ -945,12 +945,7 @@ p.subtitle {
     .print-kpi.bloqueio::before {
         background: #f97316;
     }
-
-    .print-kpi.sms::before {
-        background: #6366f1;
-    }
-
-    .print-kpi.fatura::before {
+.print-kpi.fatura::before {
         background: #2980b9;
     }
 
