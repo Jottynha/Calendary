@@ -3120,7 +3120,7 @@ body.dark-theme .month-nav-btn:hover {
 
 .simulador-form {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto auto;
+  grid-template-columns: minmax(260px, 1fr) auto auto auto;
   gap: 10px;
   align-items: end;
   margin-bottom: 18px;

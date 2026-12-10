@@ -2192,10 +2192,9 @@ function renderizarCalendario() {
 
     const diaTemVencimentoFocado =
       focoVencimentoAtivo &&
-      (dia === vencimentoFocoGlobal ||
-        eventosDoDia.some(
-          (ev) => ev.vencimentoOriginal === vencimentoFocoGlobal,
-        ));
+      eventosDoDia.some(
+        (ev) => ev.vencimentoOriginal === vencimentoFocoGlobal,
+      );
 
     const focoAcaoAtivo = !!filtroAcaoGlobal;
 
@@ -2286,8 +2285,7 @@ function obterListaEventos() {
     mapa[dia].forEach((ev) => {
       if (
         vencimentoFocoGlobal === null ||
-        ev.vencimentoOriginal === vencimentoFocoGlobal ||
-        Number(dia) === vencimentoFocoGlobal
+        ev.vencimentoOriginal === vencimentoFocoGlobal
       )
         eventos.push(ev);
     }),
@@ -3346,6 +3344,24 @@ function formatarOffsetTimelineCliente(dias) {
   return `D+${dias}`;
 }
 
+function obterDataVencimentoSimulador(valor) {
+  if (!valor) return null;
+
+  const [ano, mes, dia] = valor.split("-").map(Number);
+  const data = new Date(ano, mes - 1, dia);
+
+  if (
+    Number.isNaN(data.getTime()) ||
+    data.getFullYear() !== ano ||
+    data.getMonth() !== mes - 1 ||
+    data.getDate() !== dia
+  ) {
+    return null;
+  }
+
+  return data;
+}
+
 
 // ================================================================
 // CALCULA A LINHA DO TEMPO DO CLIENTE
@@ -3465,44 +3481,13 @@ function gerarLinhaDoTempoCliente() {
 
 
   // ------------------------------------------------
-  // Converte YYYY-MM-DD sem problema de timezone
-  // ------------------------------------------------
-
-  const partes =
-    input.value
-      .split("-")
-      .map(Number);
-
-  const ano =
-    partes[0];
-
-  const mes =
-    partes[1];
-
-  const dia =
-    partes[2];
-
-
-  const dataVencimento =
-    new Date(
-      ano,
-      mes - 1,
-      dia
-    );
-
-
-  // ------------------------------------------------
   // Validação
   // ------------------------------------------------
 
-  if (
-    Number.isNaN(
-      dataVencimento.getTime()
-    ) ||
-    dataVencimento.getFullYear() !== ano ||
-    dataVencimento.getMonth() !== mes - 1 ||
-    dataVencimento.getDate() !== dia
-  ) {
+  const dataVencimento =
+    obterDataVencimentoSimulador(input.value);
+
+  if (!dataVencimento) {
 
     timeline.innerHTML = `
       <div class="simulador-vazio">
@@ -3720,6 +3705,134 @@ function gerarLinhaDoTempoCliente() {
     </div>
 
   `;
+}
+
+function exportarPDFSimulador() {
+  const input = document.getElementById("simuladorDataVencimento");
+  if (!input || !input.value) {
+    alert("Informe uma data de vencimento antes de exportar.");
+    return;
+  }
+
+  const dataVencimento = obterDataVencimentoSimulador(input.value);
+  if (!dataVencimento) {
+    alert("A data informada é inválida. Verifique e tente novamente.");
+    return;
+  }
+
+  try {
+    const eventos = montarEventosTimelineCliente(dataVencimento);
+    const dataFormatada = formatarDataTimelineCliente(dataVencimento);
+    const linhas = eventos
+      .map(
+        (evento) => `
+          <tr>
+            <td>${escaparHTML(formatarDataTimelineCliente(evento.dataReal))}</td>
+            <td>${escaparHTML(formatarOffsetTimelineCliente(evento.diasOffset))}</td>
+            <td>${escaparHTML(evento.tituloRegra)}</td>
+            <td>${escaparHTML(evento.desc)}</td>
+          </tr>
+        `,
+      )
+      .join("");
+
+    const html = `
+      <!DOCTYPE html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8">
+        <title>Linha do tempo do cliente - ${escaparHTML(dataFormatada)}</title>
+        <style>
+          * { box-sizing: border-box; }
+          body {
+            margin: 0;
+            padding: 28px;
+            color: #172033;
+            font-family: Arial, Helvetica, sans-serif;
+          }
+          .brand { color: #155eef; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+          h1 { margin: 6px 0; color: #102a56; font-size: 22px; }
+          .subtitle { margin: 0; color: #64748b; font-size: 12px; }
+          .summary {
+            display: flex;
+            gap: 24px;
+            margin: 20px 0;
+            padding: 12px 14px;
+            border: 1px solid #dbe5f0;
+            border-left: 4px solid #155eef;
+            background: #f4f7fb;
+          }
+          .summary strong { color: #102a56; }
+          table { width: 100%; border-collapse: collapse; font-size: 11px; }
+          th, td { padding: 9px; border: 1px solid #dbe5f0; text-align: left; vertical-align: top; }
+          th { background: #155eef; color: #fff; font-size: 10px; text-transform: uppercase; }
+          tbody tr:nth-child(even) { background: #f8fafc; }
+          .empty { padding: 20px; color: #64748b; text-align: center; }
+          footer { margin-top: 18px; padding-top: 8px; border-top: 1px solid #dbe5f0; color: #64748b; font-size: 9px; }
+          @page { size: A4 portrait; margin: 12mm; }
+          @media print { body { padding: 0; } }
+        </style>
+      </head>
+      <body>
+        <div class="brand">MASTER</div>
+        <h1>Linha do tempo do cliente</h1>
+        <p class="subtitle">Simulação de ações previstas para o vencimento informado.</p>
+        <div class="summary">
+          <span>Vencimento: <strong>${escaparHTML(dataFormatada)}</strong></span>
+          <span>Ações previstas: <strong>${eventos.length}</strong></span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Prazo</th><th>Ação</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            ${
+              linhas ||
+              '<tr><td class="empty" colspan="4">Nenhuma ação encontrada para a data informada.</td></tr>'
+            }
+          </tbody>
+        </table>
+        <footer>Gerado em ${escaparHTML(new Date().toLocaleString("pt-BR"))}</footer>
+      </body>
+      </html>
+    `;
+
+    const janela = window.open("", "_blank", "width=1000,height=800");
+    if (!janela) {
+      alert(
+        "O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente novamente.",
+      );
+      return;
+    }
+
+    janela.document.open();
+    janela.document.write(html);
+    janela.document.close();
+
+    let impressaoIniciada = false;
+    const imprimir = () => {
+      if (impressaoIniciada) return;
+      impressaoIniciada = true;
+
+      try {
+        janela.focus();
+        janela.print();
+      } catch (erro) {
+        console.error("Erro ao abrir a impressão do simulador:", erro);
+        alert("Não foi possível abrir a impressão do PDF.");
+      }
+    };
+
+    janela.onload = () => setTimeout(imprimir, 250);
+    if (janela.document.readyState === "complete") {
+      setTimeout(imprimir, 250);
+    }
+  } catch (erro) {
+    console.error("Erro ao exportar a linha do tempo para PDF:", erro);
+    alert(
+      "Não foi possível gerar o PDF da linha do tempo. Abra o console do navegador (F12) para verificar o erro.",
+    );
+  }
 }
 
 
