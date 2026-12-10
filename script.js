@@ -63,14 +63,6 @@ const regrasRegua = [
     desc: "Bloqueio de serviço (Fibra, Outros, Wireless e Parcial MVNO).",
   },
   {
-    dias: 15,
-    titulo: "E-mail de Aviso de Bloqueio + Fatura",
-    tipo: "pos",
-    categoria: "fatura",
-    actionKey: "email_bloqueio_15",
-    desc: "15 dias após o vencimento - Envio de aviso de bloqueio junto com a fatura (PDF do boleto).",
-  },
-  {
     dias: 18,
     titulo: "Assessorias",
     tipo: "bloqueio",
@@ -114,14 +106,6 @@ const regrasOperacionais = [
     actionKey: "bloqueio_15",
     desc: "15 dias após o vencimento - Bloqueio de serviço.",
   },
-  {
-    dias: 15,
-    titulo: "E-mail de Aviso de Bloqueio + Fatura",
-    tipo: "pos",
-    categoria: "fatura",
-    actionKey: "email_bloqueio_15",
-    desc: "15 dias após o vencimento - Envio de aviso de bloqueio junto com a fatura (PDF do boleto).",
-  },
 ];
 const diasFaturamentoOficiais = [5, 8, 10, 12, 14, 15, 20, 25, 26];
 const catalogoAcoes = [
@@ -156,14 +140,6 @@ const catalogoAcoes = [
     categoria: "fatura",
     tipoEvento: "pos",
     descricao: "10 dias após o vencimento.",
-  },
-  {
-    actionKey: "email_bloqueio_15",
-    titulo: "E-mail de Aviso de Bloqueio + Fatura",
-    grupo: "pos",
-    categoria: "fatura",
-    tipoEvento: "pos",
-    descricao: "15 dias após o vencimento: aviso de bloqueio enviado junto com a fatura (PDF do boleto).",
   },
   {
     actionKey: "whatsapp_14",
@@ -261,8 +237,7 @@ const catalogoAcoes = [
     tipoEvento: "pos",
     descricao:
       "Rotina diária: executar os disparos D-10, D+4, D+10 e D+14, " +
-      "além do aviso de bloqueio com fatura em D+15. Enviar PDF + boleto " +
-      "para clientes com vencimento alterado, exceção, " +
+      "enviar PDF + boleto para clientes com vencimento alterado, exceção, " +
       "título específico ou outra condição operacional.",
   },
   {
@@ -293,7 +268,6 @@ function obterRotuloAutocomplete(acao) {
       email_4: "D+4",
       email_10: "D+10",
       whatsapp_14: "D+14",
-      email_bloqueio_15: "D+15",
       bloqueio_15: "D+15",
       assessorias_18: "D+18",
       serasa_30: "D+30",
@@ -318,7 +292,7 @@ function atualizarAutocompleteAcoes() {
     .join("");
   if (hint)
     hint.textContent = tipo
-      ? "Digite ou escolha uma sugestão. D-10, D+4, D+10 e D+15 diferenciam ações com o mesmo nome."
+      ? "Digite ou escolha uma sugestão. D-10, D+4 e D+10 diferenciam ações com o mesmo nome."
       : "Escolha uma ação da lista para manter o tipo e a regra corretos.";
   input.placeholder = tipo
     ? "Digite para pesquisar a ação..."
@@ -363,7 +337,6 @@ const acoesDashboardCompleto = [
   "email_4",
   "email_10",
   "whatsapp_14",
-  "email_bloqueio_15",
   "bloqueio_15",
   "assessorias_18",
   "serasa_30",
@@ -376,7 +349,6 @@ const catalogoDashboardOperacional = catalogoAcoes.filter((a) =>
   [
     "whatsapp_14",
     "bloqueio_15",
-    "email_bloqueio_15",
     "fat_normal",
     "fat_b2b",
     "fat_pos16",
@@ -892,6 +864,8 @@ function aplicarExcecoesAoMapa(mapa, ano, mes) {
   // 2) Se uma exceção trouxe um evento de outro mês para este mês,
   // recria uma representação do evento no novo dia.
   excecoesCache.forEach((exc) => {
+    if (exc.event_title === "E-mail de Aviso de Bloqueio + Fatura") return;
+
     const novaData = new Date(`${exc.new_date}T12:00:00`);
     const originalData = new Date(`${exc.original_date}T12:00:00`);
     if (novaData.getFullYear() !== ano || novaData.getMonth() !== mes) return;
@@ -1784,7 +1758,7 @@ function coletarEventosDoMes(ano, mes) {
     // D+4
     // D+10
     // D+14
-    // D+15 (aviso de bloqueio enviado junto com a fatura)
+    // D+15 continua sendo apenas a ação de bloqueio.
     //
     // Os disparos são de PDF + boleto.
     // ============================================================
@@ -1823,7 +1797,6 @@ function coletarEventosDoMes(ano, mes) {
         desc:
           "Rotina diária para executar os disparos de E-mail " +
           "com PDF do boleto nas réguas D-10, D+4, D+10 e D+14, " +
-          "além do aviso de bloqueio com fatura em D+15. " +
           "Aplicável a clientes com alteração de vencimento, " +
           "exceção operacional, título específico ou outra " +
           "condição que faça o cliente entrar nessas réguas.",
@@ -1843,7 +1816,6 @@ function coletarEventosDoMes(ano, mes) {
             "D+4",
             "D+10",
             "D+14",
-            "D+15",
           ],
 
       });

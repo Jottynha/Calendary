@@ -258,14 +258,6 @@ const regrasRegua = [
     },
 
     {
-        dias: 15,
-        titulo: "E-mail de Aviso de Bloqueio + Fatura",
-        tipo: "pos",
-        categoria: "fatura",
-        desc: "Aviso de bloqueio enviado por e-mail junto com a fatura (PDF do boleto)."
-    },
-
-    {
         dias: 18,
         titulo: "Assessorias",
         tipo: "bloqueio",
@@ -308,7 +300,7 @@ const regrasRegua = [
 |    D+4 | E-mail PDF      |
 |   D+10 | E-mail PDF      |
 |   D+14 | WhatsApp/E-mail |
-|   D+15 | Bloqueio + E-mail de aviso com fatura |
+|   D+15 | Bloqueio |
 |   D+18 | Assessorias     |
 |   D+30 | Serasa          |
 | D+74,5 | Cancelamento    |
@@ -338,13 +330,6 @@ const regrasEnxutas = [
         desc: "15 dias após o vencimento - Bloqueio de serviço."
     },
 
-    {
-        dias: 15,
-        titulo: "E-mail de Aviso de Bloqueio + Fatura",
-        tipo: "pos",
-        categoria: "fatura",
-        desc: "Aviso de bloqueio enviado por e-mail junto com a fatura (PDF do boleto)."
-    }
 ];
 ```
 
@@ -358,7 +343,6 @@ Vencimento
     ├── D+14 → WhatsApp/E-mail
     │
     ├── D+15 → Bloqueio
-    └── D+15 → E-mail de aviso de bloqueio + fatura
 ```
 
 **Não alterar as regras do Layout Completo ao modificar a Visão Enxuta.**
@@ -1134,7 +1118,7 @@ D0
 D+4
 D+10
 D+14
-D+15 (bloqueio + e-mail de aviso com fatura)
+D+15 Bloqueio
 D+18
 D+30
 D+74,5
@@ -1148,7 +1132,6 @@ Mantém somente:
 ```text
 D+14 WhatsApp/E-mail
 D+15 Bloqueio
-D+15 E-mail de aviso de bloqueio + fatura
 ```
 
 Além das regras específicas já existentes nessa visão, como faturamentos fixos e lógica de corte.
@@ -1346,7 +1329,7 @@ D0
 D+4
 D+10
 D+14
-D+15 (bloqueio + e-mail de aviso com fatura)
+D+15 Bloqueio
 D+18
 D+30
 D+74,5
@@ -1359,7 +1342,7 @@ Verificar:
 
 ```text
 D+14
-D+15 (bloqueio + e-mail de aviso com fatura)
+D+15 Bloqueio
 ```
 
 ## Teste 3 — Mudança de mês
@@ -1714,7 +1697,7 @@ Vencimento
 ├── D+4   → E-mail PDF
 ├── D+10  → E-mail PDF
 ├── D+14  → WhatsApp/E-mail
-├── D+15  → Bloqueio + E-mail de aviso com fatura
+├── D+15  → Bloqueio
 ├── D+18  → Assessorias
 ├── D+30  → Serasa
 ├── D+74,5→ Cancelamento
@@ -1728,7 +1711,6 @@ Vencimento
 │
 ├── D+14 → WhatsApp/E-mail
 ├── D+15 → Bloqueio
-└── D+15 → E-mail de aviso de bloqueio + fatura
 ```
 
 ---
